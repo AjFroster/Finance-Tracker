@@ -1,0 +1,26 @@
+name: Sync Sheets to RDS
+
+on:
+  schedule:
+    - cron: '0 8 * * 6'   # Saturdays 03:00 EST (08:00 UTC)
+  workflow_dispatch:        # manual trigger
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Install sync dependencies
+        run: uv sync --package finance-sync
+
+      - name: Run sync
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+        run: uv run sync-sheets
